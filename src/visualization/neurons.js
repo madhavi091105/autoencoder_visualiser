@@ -1,59 +1,38 @@
-
 import * as THREE from "three";
+import { CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 
-// Create one neuron
-export function createNeuron(position, color = 0x8b5cf6) {
-    const geometry = new THREE.SphereGeometry(0.18, 32, 32);
+// Ek layer ke neurons: cols=1 to seedhi line, cols>1 to grid (y = rows, z = columns)
+export function createLayer(scene, cfg, x) {
+  const { name, size, color, cols = 1, spacing = 1.6, radius = 0.35, pixels = false } = cfg;
+  const rows = Math.ceil(size / cols);
+  const geometry = new THREE.SphereGeometry(radius, 20, 20);
+  const neurons = [];
 
-    const material = new THREE.MeshStandardMaterial({
-        color: color,
-        roughness: 0.35,
-        metalness: 0.2,
-        emissive: color,
-        emissiveIntensity: 0.15
-    });
-
+  for (let i = 0; i < size; i++) {
+    const material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 0.15, roughness: 0.4, metalness: 0.3 });
     const neuron = new THREE.Mesh(geometry, material);
+    neuron.position.set(x, ((rows - 1) / 2 - Math.floor(i / cols)) * spacing, ((i % cols) - (cols - 1) / 2) * spacing);
 
-    neuron.position.set(
-        position.x,
-        position.y,
-        position.z
-    );
+    neuron.userData = {
+      layerName: name,
+      neuronIndex: i,
+      activation: 0,
+      bias: 0,
+      incoming: [],            // [{ line, from }] -> connections.js bharta hai
+      labelDiv: null,          // activation label (labels.js bharta hai)
+      showLabel: size <= 8,    // bade layers par label nahi (bheed ho jaati hai)
+      pixel: pixels,           // true = grayscale pixel ki tarah dikhao
+    };
+    scene.add(neuron);
+    neurons.push(neuron);
+  }
 
-    return neuron;
-}
+  const title = document.createElement("div");
+  title.className = "layer-label";
+  title.textContent = name;
+  const titleObj = new CSS2DObject(title);
+  titleObj.position.set(x, (rows * spacing) / 2 + 0.3, 0);
+  scene.add(titleObj);
 
-
-// Create a complete neural network layer
-export function createLayer(scene, neuronCount, xPosition, color,layerName = "Layer") {
-    const neurons = [];
-
-    const spacing = 1.2;
-
-    for (let i = 0; i < neuronCount; i++) {
-
-        const yPosition =
-            (neuronCount - 1) * spacing / 2 - i * spacing;
-
-        const neuron = createNeuron(
-            {
-                x: xPosition,
-                y: yPosition,
-                z: 0
-            },
-            color
-        );
-        neuron.userData = {
-            neuronIndex: i + 1,
-            layerName: layerName,
-            originalColor: color
-        };
-
-        scene.add(neuron);
-
-        neurons.push(neuron);
-    }
-
-    return neurons;
+  return neurons;
 }

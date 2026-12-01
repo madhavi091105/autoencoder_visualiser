@@ -1,255 +1,63 @@
+import { ARCHITECTURES, DEFAULT_ARCHITECTURE } from "./models/configs.js";
+import { createDataset, DEFAULT_SAMPLES } from "./data/datasets.js";
 
+import { createScene } from "./visualization/scene.js";
+import { addActivationLabels, updateNeuronVisuals } from "./visualization/labels.js";
+import { colorConnections } from "./visualization/connections.js";
+import { createPicker } from "./visualization/picking.js";
 
+import { buildNetwork } from "./engine/network.js";
+import { createTrainer } from "./engine/trainer.js";
+import { startLoop } from "./engine/loop.js";
 
-import * as THREE from "three";
-
-import { OrbitControls } from
-    "three/addons/controls/OrbitControls.js";
-
-import { createLayer } from "./visualization/neurons.js";
-import { createConnections } from "./visualization/connections.js";
+import { createMonitor } from "./ui/monitor.js";
+import { createInspector } from "./ui/inspector.js";
+import { createImagePanel } from "./ui/imagePanel.js";
+import { createPanel } from "./utils/dom.js";
 
 import "./styles/main.css";
 
-// 1. Scene
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x080b16);
-
-// 2. Camera
-const camera = new THREE.PerspectiveCamera(
-    60,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000
-);
-
-camera.position.set(0, 0, 12);
-camera.lookAt(0,0,0);
-
-// 3. Renderer
-const renderer = new THREE.WebGLRenderer({
-    antialias: true
-});
-
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
+// 1. Scene + network + data + trainer
 const container = document.querySelector("#visualization");
-container.appendChild(renderer.domElement);
+const view = createScene(container);
+const network = buildNetwork(view.scene, ARCHITECTURES[DEFAULT_ARCHITECTURE]);
+const dataset = createDataset(DEFAULT_SAMPLES());
+const trainer = createTrainer(network, dataset);
 
-// 4. Mouse camera controls
-const controls = new OrbitControls(camera, renderer.domElement);
+addActivationLabels(network.neurons);
 
-controls.enableDamping = true;
-controls.dampingFactor = 0.05;
-controls.minDistance = 7;
-controls.maxDistance = 25;
+// 2. UI panels (left: training, right: inspector + image reconstruction)
+const monitor = createMonitor(container, { network, trainer, dataset });
+const rightCol = createPanel("right-col", "", container);
+const inspector = createInspector(rightCol, network);
+const imagePanel = createImagePanel(rightCol, { trainer, dataset });
 
-// 5. Lighting
-scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-
-const pointLight = new THREE.PointLight(0x8b5cf6, 30);
-pointLight.position.set(0, 4, 5);
-scene.add(pointLight);
-
-
-
-
-
-
-console.log("Test sphere added!");
-// 6. Create network layers
-const inputLayer = createLayer(
-    scene, 4, -5, 0x38bdf8, "Input Layer"
-);
-
-const encoderLayer = createLayer(
-    scene, 3, -2.5, 0x8b5cf6, "Encoder"
-);
-
-const latentLayer = createLayer(
-    scene, 2, 0, 0xfacc15, "Latent Space"
-);
-
-const decoderLayer = createLayer(
-    scene, 3, 2.5, 0xa78bfa, "Decoder"
-);
-
-const outputLayer = createLayer(
-    scene, 4, 5, 0x38bdf8, "Output Layer"
-);
-
-// 7. Create connections
-
- // 7. Create and collect connections
-
- const allConnections = [
-    ...createConnections(scene, inputLayer, encoderLayer),
-    ...createConnections(scene, encoderLayer, latentLayer),
-    ...createConnections(scene, latentLayer, decoderLayer),
-    ...createConnections(scene, decoderLayer, outputLayer)
-];
-
-console.log("Total connections:", allConnections.length);
-
-// Collect all neurons
-const allNeurons = [
-    ...inputLayer,
-    ...encoderLayer,
-    ...latentLayer,
-    ...decoderLayer,
-    ...outputLayer
-];
-console.log("Total neurons:", allNeurons.length);
-console.log(allNeurons);
-
-// 8. Raycaster setup
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2();
-
-let hoveredNeuron = null;
-let selectedNeuron = null;
-
-// 9. Information panel
-const infoPanel = document.createElement("div");
-
-infoPanel.className = "neuron-info";
-infoPanel.innerHTML = `
-    <h3>Neuron Inspector</h3>
-    <p>Click on any neuron to inspect it.</p>
-`;
-
-container.appendChild(infoPanel);
-
-// Helper: change neuron glow
-function setGlow(neuron, intensity) {
-    if (neuron) {
-        neuron.material.emissiveIntensity = intensity;
-    }
-}
-
-// Helper: update information panel
-function showNeuronInfo(neuron) {
-    const data = neuron.userData;
-
-    infoPanel.innerHTML = `
-        <h3>Neuron Inspector</h3>
-        <p><strong>Layer:</strong> ${data.layerName}</p>
-        <p><strong>Neuron:</strong> ${data.neuronIndex}</p>
-        <p><strong>Position:</strong></p>
-        <p>X: ${neuron.position.x.toFixed(2)}</p>
-        <p>Y: ${neuron.position.y.toFixed(2)}</p>
-        <p>Z: ${neuron.position.z.toFixed(2)}</p>
-    `;
-}
-
-// 10. Mouse movement: hover detection
-renderer.domElement.addEventListener("pointermove", (event) => {
-
-    const rect = renderer.domElement.getBoundingClientRect();
-
-    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
-    raycaster.setFromCamera(pointer, camera);
-
-    const intersections = raycaster.intersectObjects(allNeurons);
-
-    const newHoveredNeuron = intersections.length > 0
-        ? intersections[0].object
-        : null;
-
-    if (hoveredNeuron !== newHoveredNeuron) {
-
-        if (hoveredNeuron && hoveredNeuron !== selectedNeuron) {
-            setGlow(hoveredNeuron, 0.15);
-        }
-
-        hoveredNeuron = newHoveredNeuron;
-
-        if (hoveredNeuron && hoveredNeuron !== selectedNeuron) {
-            setGlow(hoveredNeuron, 0.9);
-        }
-    }
-
-    renderer.domElement.style.cursor =
-        hoveredNeuron ? "pointer" : "grab";
+// 3. Neuron select (click)
+let selected = null;
+const picker = createPicker({
+  renderer: view.renderer,
+  camera: view.camera,
+  neurons: network.neurons,
+  onSelect(neuron) {
+    selected = neuron;
+    colorConnections(network.connections, selected);
+    inspector.show(neuron);
+  },
 });
 
-// 11. Click: select neuron
-renderer.domElement.addEventListener("click", () => {
+// 4. Loop
+trainer.update();
+colorConnections(network.connections);
 
-    if (!hoveredNeuron) return;
-
-    if (selectedNeuron) {
-        setGlow(selectedNeuron, 0.15);
-    }
-
-    selectedNeuron = hoveredNeuron;
-
-    setGlow(selectedNeuron, 1.5);
-
-    showNeuronInfo(selectedNeuron);
-
-    highlightConnections(selectedNeuron);
+let frame = 0;
+startLoop(() => {
+  trainer.update();
+  if (frame++ % 6 === 0) {
+    colorConnections(network.connections, selected);
+    inspector.refresh();
+  }
+  updateNeuronVisuals(network.neurons, picker.hovered, selected);
+  monitor.update();
+  imagePanel.update();
+  view.render();
 });
-
-// 12. Animation loop
-function animate() {
-    requestAnimationFrame(animate);
-
-    controls.update();
-
-    renderer.render(scene, camera);
-}
-
-animate();
-
-// 13. Window resize
-window.addEventListener("resize", () => {
-
-    camera.aspect = container.clientWidth / container.clientHeight;
-
-    camera.updateProjectionMatrix();
-
-    renderer.setSize(
-        container.clientWidth,
-        container.clientHeight
-    );
-});
-
- // Highlight connections of selected neuron
-
- 
-function highlightConnections(selectedNeuron) {
-
-    allConnections.forEach((line) => {
-
-        const { neuronA, neuronB } = line.userData;
-
-        const isConnected =
-            neuronA === selectedNeuron ||
-            neuronB === selectedNeuron;
-
-        if (isConnected) {
-
-            // Highlight connected lines
-            line.material.color.set(0xfacc15);
-            line.material.opacity = 1;
-            line.material.transparent = true;
-
-        } else {
-
-            // Dim unrelated lines
-            line.material.color.set(0x64748b);
-            line.material.opacity = 0.08;
-            line.material.transparent = true;
-
-        }
-
-        line.material.needsUpdate = true;
-
-    });
-}
-
-

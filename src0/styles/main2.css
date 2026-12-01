@@ -1,0 +1,131 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0c0e14;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+#app {
+    padding: 30px;
+}
+
+header {
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 32px;
+    color: #a5b4fc;
+}
+
+header p {
+    color: #888;
+    margin-top: 8px;
+}
+
+#visualization {
+    width: 100%;
+    height: 75vh;
+    min-height: 400px;
+    
+    border: 1px solid #292d3b;
+    border-radius: 12px;
+    overflow: hidden;
+}
+#visualisation canvas{
+    display: block;
+    cursor: grab;
+}
+.neuron-info {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 210px;
+    padding: 16px;
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #e2e8f0;
+    font-family: sans-serif;
+    pointer-events: none;
+    backdrop-filter: blur(12px);
+}
+
+.neuron-info h3 {
+    color: #a78bfa;
+    margin-top: 0;
+}
+
+.neuron-info p {
+    font-size: 13px;
+    margin: 8px 0;
+}
+#visualization {
+    position: relative;
+}
+
+#visualization canvas {
+    display: block;
+}
+
+#visualization > div {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+.training-monitor {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 5;
+
+    width: 230px;
+    padding: 18px;
+
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid #334155;
+    border-radius: 12px;
+
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+
+.training-monitor {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 10;
+
+    width: 220px;
+    padding: 16px;
+
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 14px;
+
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}
+
+.metric {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 0;
+    border-bottom: 1px solid #334155;
+}
+
+.metric span {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.metric strong {
+    font-size: 14px;
+}

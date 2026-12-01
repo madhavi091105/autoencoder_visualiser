@@ -1,68 +1,42 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #080b16; font-family: system-ui, sans-serif; color: #e2e8f0; overflow: hidden; }
+#visualization { position: relative; width: 100vw; height: 100vh; }
+#visualization canvas { display: block; }
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+.activation-label { font-size: 11px; color: #e2e8f0; background: rgba(15, 23, 42, 0.75); padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+.layer-label { font-size: 12px; color: #94a3b8; letter-spacing: 0.04em; }
 
-body {
-    background: #0c0e14;
-    color: white;
-    font-family: Arial, sans-serif;
+.training-monitor, .neuron-info {
+  position: absolute; top: 16px; width: 270px; padding: 14px 16px; z-index: 5;
+  background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px; backdrop-filter: blur(6px); font-size: 13px;
 }
+.training-monitor { left: 16px; }
+.right-col { position: absolute; top: 16px; right: 16px; width: 270px; z-index: 5; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.right-col .neuron-info, .right-col .image-panel { position: static; width: auto; }
+.image-panel { padding: 14px 16px; background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 12px; backdrop-filter: blur(6px); font-size: 13px; }
+.img-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.img-row figure { margin: 0; flex: 1; text-align: center; }
+.img-row canvas, .w-img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; border: 1px solid #334155; border-radius: 4px; display: block; }
+.w-img { width: 96px; margin: 6px 0; }
+figcaption { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+small { color: #64748b; font-size: 11px; display: block; margin-top: 6px; }
+h3 { margin: 0 0 10px; font-size: 15px; }
+h4 { margin: 8px 0 4px; font-size: 13px; color: #94a3b8; }
+hr { border: 0; border-top: 1px solid rgba(148, 163, 184, 0.2); margin: 8px 0; }
+.neuron-info p { margin: 3px 0; }
+.metric { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.metric span { color: #94a3b8; }
+.controls { display: flex; gap: 8px; margin: 10px 0; }
+button { flex: 1; padding: 7px 0; border: 0; border-radius: 8px; background: #8b5cf6; color: white; cursor: pointer; font-weight: 600; }
+button:hover { background: #7c3aed; }
+button.secondary { background: #334155; }
+.slider-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.slider-row input { flex: 1; }
+.slider-row output { width: 34px; text-align: right; }
 
-#app {
-    padding: 30px;
-}
-
-header {
-    margin-bottom: 25px;
-}
-
-header h1 {
-    font-size: 32px;
-    color: #a5b4fc;
-}
-
-header p {
-    color: #888;
-    margin-top: 8px;
-}
-
-#visualization {
-    width: 100%;
-    height: 75vh;
-    min-height: 400px;
-    
-    border: 1px solid #292d3b;
-    border-radius: 12px;
-    overflow: hidden;
-}
-#visualisation canvas{
-    display: block;
-    cursor: grab;
-}
-.neuron-info {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 210px;
-    padding: 16px;
-    border: 1px solid rgba(139, 92, 246, 0.4);
-    border-radius: 12px;
-    background: rgba(15, 23, 42, 0.9);
-    color: #e2e8f0;
-    font-family: sans-serif;
-    pointer-events: none;
-    backdrop-filter: blur(12px);
-}
-
-.neuron-info h3 {
-    color: #a78bfa;
-    margin-top: 0;
-}
-
-.neuron-info p {
-    font-size: 13px;
-    margin: 8px 0;
-}
+/* Training Studio additions */
+.training-monitor { max-height: calc(100vh - 32px); overflow-y: auto; }
+.loss-graph { width: 100%; height: 80px; border-radius: 6px; display: block; }
+select { width: 100%; padding: 6px; margin-bottom: 6px; background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; }
+.slider-row > span { width: 22px; flex: none; }
