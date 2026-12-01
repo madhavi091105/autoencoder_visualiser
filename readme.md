@@ -2,7 +2,7 @@
 
 An interactive **3D autoencoder** that you can watch learn, in the browser. A small neural network squeezes an 8x8 image (64 pixels) into just **2 numbers** and tries to rebuild it. Everything, including the forward pass, backpropagation and training, is written from scratch in plain JavaScript. There is no ML library. [three.js](https://threejs.org) is used only for the 3D view.
 
-![Screenshot](docs/screenshot.png)
+
 
 ## Features
 
